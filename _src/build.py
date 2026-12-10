@@ -102,7 +102,7 @@ def head(title, desc, path):
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{DOMAIN}/{'' if path == 'index.html' else path}">
@@ -225,10 +225,9 @@ def footer():
   <button class="fc-top" type="button" aria-label="Lên đầu trang" data-to-top>{icon("up")}</button>
 </div>
 <nav class="mobile-bar" aria-label="Liên hệ nhanh">
-  <a href="index.html">{icon("home")}Trang chủ</a>
-  <a href="{ZALO}" target="_blank" rel="noopener">{icon("chat")}Zalo</a>
-  <a href="lien-he.html#bao-gia">{icon("doc")}Báo giá</a>
-  <a class="hl" href="tel:{HOTLINE_TEL}">{icon("phone")}Gọi ngay</a>
+  <a class="mb-zalo" href="{ZALO}" target="_blank" rel="noopener"><span class="mb-ico"><b>Zalo</b></span><span class="mb-txt">Chat Zalo</span></a>
+  <a class="mb-call" href="tel:{HOTLINE_TEL}"><span class="mb-ico">{icon("phone")}</span><span class="mb-txt">Gọi ngay</span></a>
+  <a class="mb-quote" href="lien-he.html#bao-gia"><span class="mb-ico">{icon("doc")}</span><span class="mb-txt">Báo giá</span></a>
 </nav>
 <script src="assets/js/main.js" defer></script>
 </body>
