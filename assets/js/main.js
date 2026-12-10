@@ -129,12 +129,26 @@
   /* ---- Lọc sản phẩm theo từ khóa (?q=) ---- */
   const q = new URLSearchParams(location.search).get('q');
   if (q && $('.group')) {
-    const kw = q.toLowerCase();
-    $$('.group .card').forEach((c) => { c.hidden = !c.textContent.toLowerCase().includes(kw); });
+    // So khớp không dấu: "xong hoi" vẫn tìm ra "xông hơi"
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+    const kw = norm(q.trim());
+    document.body.classList.add('searching');
+    $$('.group .card').forEach((c) => { c.hidden = !norm(c.textContent).includes(kw); });
     $$('.group').forEach((g) => { g.hidden = !$$('.card', g).some((c) => !c.hidden); });
     const note = $('[data-search-note]');
     if (note) { note.hidden = false; note.querySelector('b').textContent = q; }
   }
+
+  /* ---- Menu Sản phẩm lớn: rê chuột vào danh mục để xem nhóm con ---- */
+  $$('.mega').forEach((m) => {
+    const tabs = $$('[data-mega-tab]', m);
+    const panes = $$('[data-mega-pane]', m);
+    const show = (t) => {
+      tabs.forEach((x) => x.classList.toggle('active', x === t));
+      panes.forEach((p) => p.classList.toggle('active', p.dataset.megaPane === t.dataset.megaTab));
+    };
+    tabs.forEach((t) => { t.addEventListener('mouseenter', () => show(t)); t.addEventListener('focus', () => show(t)); });
+  });
 
   /* ---- Bộ ảnh chi tiết sản phẩm ---- */
   $$('.gallery').forEach((g) => {

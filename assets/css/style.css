@@ -688,3 +688,132 @@ body{overflow-x:clip}
   .pj-grid .pj{aspect-ratio:3/3.4}
   .pj-badge{font-size:9.5px;padding:3px 7px;margin-bottom:6px}
 }
+
+/* ---------- Menu Sản phẩm dạng lớn (mega menu) ---------- */
+.header .container{position:relative}
+.mega-mob{display:none}
+@media (min-width:1025px){
+  .nav>ul>li.has-mega{position:static}
+  .dropdown.mega{left:50%;width:min(920px,calc(100vw - 48px));transform:translate(-50%,8px);display:grid;grid-template-columns:280px 1fr;padding:0;overflow:hidden;border-radius:14px;box-shadow:0 24px 60px rgba(6,26,66,.28)}
+  .nav li:hover>.dropdown.mega,.nav li:focus-within>.dropdown.mega{transform:translate(-50%,0)}
+  .mega-tabs{background:var(--cream-2);border-right:1px solid var(--line);padding:10px}
+  .mega-tabs a.mega-tab{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:8px;font-weight:600;font-size:14.5px;color:var(--ink)}
+  .mega-tabs a.mega-tab span{opacity:.45;font-size:18px;line-height:1}
+  .mega-tabs a.mega-tab.active{background:#fff;color:var(--moss-2);box-shadow:inset 3px 0 0 var(--moss-2),0 2px 8px rgba(10,49,112,.06)}
+  .mega-all a{display:block;padding:12px 14px;font-weight:700;font-size:14px;color:var(--moss-2)!important}
+  .mega-panes{padding:24px 26px}
+  .mega-pane{display:none;grid-template-columns:1fr 220px;gap:24px;align-items:start}
+  .mega-pane.active{display:grid}
+  .mega-pane img{width:100%;aspect-ratio:4/3.2;object-fit:cover;border-radius:12px}
+  .mega-title{font-family:var(--font-serif);font-size:21px;font-weight:700;color:var(--moss);margin:0 0 6px}
+  .mega-desc{font-size:13.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
+  .mega-links{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;border-top:1px solid var(--line);padding-top:12px;margin-bottom:16px}
+  .mega-links a{display:flex!important;gap:8px;align-items:center;padding:7px 8px!important;font-size:14px!important}
+  .mega-links a::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--bronze-2);flex:none}
+}
+@media (max-width:1024px){
+  .dropdown.mega .mega-panes{display:none}
+  .mega-tabs a.mega-tab{display:block;padding:10px 12px;font-weight:600}
+  .mega-tabs a.mega-tab span{display:none}
+  .mega-mob{display:block;padding:0 0 6px 14px;border-left:2px solid var(--line);margin-left:12px}
+  .mega-mob a{font-size:14px!important;padding:6px 10px!important;color:var(--muted)}
+  .mega-all a{font-weight:700;color:var(--moss-2)}
+}
+
+/* ---------- Trang danh mục / nhóm sản phẩm ---------- */
+.page-banner.slim{padding:56px 0 46px}
+.page-banner.slim h1{font-size:clamp(28px,3.6vw,42px);margin:12px 0 0}
+.shop-lead{padding-top:36px;color:var(--muted);font-size:16.5px;max-width:980px}
+.card-foot.stack{flex-direction:column;align-items:flex-start;gap:6px}
+body:not(.searching) .group [data-extra]{display:none}
+.shop{display:grid;grid-template-columns:270px 1fr;gap:36px;align-items:start}
+.shop-side{position:sticky;top:96px;display:grid;gap:18px}
+.side-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px}
+.side-title{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--moss);margin:0 0 10px;font-size:15.5px}
+.side-title svg{width:18px;height:18px}
+.side-tree>li>a,.side-tree li li a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;font-size:14.5px;font-weight:600}
+.side-tree small{font-weight:500;color:var(--muted);background:var(--cream);border-radius:999px;padding:0 8px;font-size:12px;line-height:20px;height:20px}
+.side-tree ul{display:none;margin:2px 0 6px 12px;border-left:2px solid var(--line);padding-left:6px}
+.side-tree li.open>ul{display:block}
+.side-tree li li a{font-weight:500;font-size:14px;color:var(--muted)}
+.side-tree a:hover{color:var(--moss-2);background:var(--cream-2)}
+.side-tree a.on{background:var(--moss);color:#fff}
+.side-tree a.on small{background:rgba(255,255,255,.18);color:#fff}
+.help-card{background:var(--moss);color:#DCE5F2;border-radius:var(--radius);padding:20px;display:grid;gap:10px;font-size:14px}
+.help-card p{margin:0}
+.help-title{color:#fff;font-weight:700;font-size:16px}
+.help-phone{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:var(--bronze);margin:4px 0}
+.help-phone svg{width:20px;height:20px}
+.help-card .btn{justify-content:center}
+.help-zalo{background:#0068FF;color:#fff}
+.help-zalo:hover{background:#0052cc}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pills a{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;transition:.2s}
+.pills a small{color:var(--muted);font-weight:500;margin-left:2px}
+.pills a:hover{border-color:var(--moss-2);color:var(--moss-2)}
+.pills a.on{background:var(--moss);border-color:var(--moss);color:#fff}
+.pills a.on small{color:#B9CCEB}
+.shop-intro{background:linear-gradient(110deg,#fff 0%,var(--cream) 100%);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin-bottom:24px}
+.shop-intro p{color:var(--ink);margin:0 0 10px}
+.shop-intro .hint{color:var(--muted);font-style:italic;margin:0;font-size:14.5px}
+.count{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.count b{color:var(--moss)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pgrid .card-body,.group .card-body,.pd~.section-sm .card-body{padding:18px}
+.pgrid .card-body h3{font-size:16.5px}
+.empty-box{border:2px dashed var(--line);border-radius:var(--radius);padding:40px 28px;text-align:center;background:var(--cream-2)}
+.empty-box>svg{width:44px;height:44px;stroke:var(--moss-2)}
+.empty-box h3{color:var(--moss);margin:10px 0 6px}
+.empty-box p{color:var(--muted);max-width:520px;margin:0 auto 18px}
+.empty-box .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.shop-about{margin-top:44px;padding-top:32px;border-top:1px solid var(--line)}
+.shop-about h2{font-family:var(--font-serif);color:var(--moss);font-size:26px}
+.shop-about .actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:20px}
+
+/* ---------- Trang chi tiết sản phẩm ---------- */
+.pd-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.pd-boxes div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--cream-2)}
+.pd-boxes div:first-child{grid-column:span 2}
+.pd-boxes small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pd-boxes a,.pd-boxes b{font-weight:700;color:var(--moss);font-size:15.5px}
+.pd-boxes a:hover{color:var(--bronze-2)}
+.pd-sub{font-weight:700;font-style:italic;color:var(--moss);margin:0 0 8px}
+.pd-info .checks{margin-bottom:22px}
+.pd-quote{width:100%;justify-content:center;padding:15px 20px;font-size:16px}
+.pd-actions{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 20px}
+.pd-actions .btn{justify-content:center}
+.pd-detail{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:start}
+.pd-detail .prose{background:#fff;border-radius:var(--radius);padding:32px 36px;border:1px solid var(--line)}
+.pd-detail .prose ol{padding-left:20px;list-style:decimal}
+.pd-side{position:sticky;top:96px}
+
+@media (max-width:1024px){
+  .shop{grid-template-columns:1fr}
+  .shop-side{position:static;order:2}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .pd-detail{grid-template-columns:1fr}
+  .pd-side{position:static}
+}
+@media (max-width:640px){
+  .page-banner.slim{padding:30px 0 26px}
+  .page-banner.slim h1{font-size:25px;margin-top:8px}
+  .page-banner.slim .crumbs{font-size:12.5px}
+  .shop-lead{font-size:15px;padding-top:24px}
+  .pills{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 16px;padding:0 18px 4px;scrollbar-width:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pills a{flex:none;padding:8px 14px;font-size:13.5px}
+  .shop-intro{padding:16px 16px;font-size:14.5px}
+  .pgrid{gap:12px}
+  .pgrid .card-body,.group .card-body,.pd~.section-sm .card-body{padding:12px}
+  .pgrid .card-body h3,.group .card-body h3{font-size:14.5px;margin-bottom:6px}
+  .card-foot.stack .link-arrow,.quote-link{font-size:13px}
+  .shop-about h2{font-size:21px}
+  .empty-box{padding:28px 16px}
+  .pd-boxes a,.pd-boxes b{font-size:14.5px}
+  .pd-actions{grid-template-columns:1fr 1fr;gap:10px}
+  .pd-actions .btn{flex:initial;padding:12px 10px;font-size:14px}
+  .pd-detail .prose{padding:20px 18px}
+  .pd-detail{gap:20px}
+}
+.pd-info .checks{grid-template-columns:1fr;gap:8px}
+@media (max-width:640px){.shop-intro p:nth-child(2){display:none}}

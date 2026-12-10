@@ -4,6 +4,8 @@ Phần đầu trang / chân trang dùng chung nằm ở đây; nội dung từng
 Chạy:  python site/_src/build.py   → tạo các file .html trong thư mục site/
 """
 from pathlib import Path
+import re
+from catalog import CATALOG
 
 SRC = Path(__file__).parent
 SITE = SRC.parent
@@ -59,12 +61,6 @@ YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0
 ZALO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16" text-anchor="middle" font-size="9" font-weight="800" font-family="Arial" fill="currentColor">Zalo</text></svg>'
 
 # ---------- Menu ----------
-PRODUCTS = [
-    ("phong-xong-hoi", "Phòng xông hơi"), ("may-xong-hoi", "Máy xông hơi"),
-    ("bon-tam-massage", "Bồn tắm massage"), ("be-suc", "Bể sục nóng lạnh"),
-    ("may-gia-nhiet", "Máy gia nhiệt nước nóng"), ("be-boi", "Bể bơi"),
-    ("phu-kien-be-boi", "Thiết bị & phụ kiện bể bơi"),
-]
 SERVICES = [
     ("xong-hoi-gia-dinh", "Thi công phòng xông hơi gia đình"),
     ("spa-khach-san", "Spa, khách sạn, resort"),
@@ -74,7 +70,7 @@ SERVICES = [
 MENU = [
     ("index", "Trang chủ", "index.html", None),
     ("gioi-thieu", "Giới thiệu", "gioi-thieu.html", None),
-    ("san-pham", "Sản phẩm", "san-pham.html", [(f"san-pham.html#{k}", v) for k, v in PRODUCTS]),
+    ("san-pham", "Sản phẩm", "san-pham.html", "mega"),
     ("dich-vu", "Dịch vụ", "dich-vu.html", [(f"dich-vu.html#{k}", v) for k, v in SERVICES]),
     ("du-an", "Dự án", "du-an.html", None),
     ("kien-thuc", "Kiến thức", "kien-thuc.html", None),
@@ -86,7 +82,10 @@ def nav(active):
     items = []
     for key, label, href, sub in MENU:
         cls = ' class="active"' if key == active else ""
-        if sub:
+        if sub == "mega":
+            cls = ' class="has-mega active"' if key == active else ' class="has-mega"'
+            items.append(f'<li{cls}><a href="{href}">{label}{icon("caret", "caret")}</a>{mega()}</li>')
+        elif sub:
             dd = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in sub)
             items.append(f'<li{cls}><a href="{href}">{label}{icon("caret", "caret")}</a>'
                          f'<ul class="dropdown">{dd}</ul></li>')
@@ -159,7 +158,7 @@ def header(active):
 
 
 def footer():
-    prods = "".join(f'<li><a href="san-pham.html#{k}">{v}</a></li>' for k, v in PRODUCTS)
+    prods = "".join(f'<li><a href="{c.slug}.html">{c.name}</a></li>' for c in CATALOG)
     return f'''<section class="cta-band">
   <div class="container">
     <div>
@@ -247,6 +246,314 @@ def banner(title, desc, crumb, img="banner.jpg"):
 </section>'''
 
 
+# ---------- Cửa hàng: menu lớn, trang danh mục (cấp 1), nhóm (cấp 2), sản phẩm (cấp 3) ----------
+# Dữ liệu nằm trong _src/catalog.py. Link cũ dạng san-pham.html#... được đổi sang trang danh mục mới.
+OLD_ANCHORS = {"phong-xong-hoi": "phong-xong-hoi", "may-xong-hoi": "may-xong-hoi", "bon-tam-massage": "bon-tam-massage",
+               "be-suc": "be-suc-nong-lanh", "may-gia-nhiet": "may-gia-nhiet", "be-boi": "be-boi",
+               "phu-kien-be-boi": "phu-kien-ho-boi"}
+
+
+def esc(t):
+    return t.replace("&", "&amp;").replace('"', "&quot;")
+
+
+def lc(t):
+    return t[0].lower() + t[1:]
+
+
+def on(flag, cls="on"):
+    return f' class="{cls}"' if flag else ""
+
+
+def locate(p):
+    """Trả về (danh mục, nhóm cấp 2 hoặc None) của một sản phẩm."""
+    for c in CATALOG:
+        for s in c.subs:
+            if p in s.items:
+                return c, s
+        if p in c.direct:
+            return c, None
+
+
+def pimgs(c, p):
+    """Ảnh của sản phẩm: ảnh riêng nếu có, nếu không thì xoay vòng ảnh minh họa của danh mục."""
+    if p.imgs:
+        return p.imgs
+    i, pool = c.items.index(p), c.pool
+    return [pool[(i + k) % len(pool)] for k in range(min(4, len(pool)))]
+
+
+def leaf_links(c):
+    """Cấp ngay dưới danh mục: các nhóm cấp 2, hoặc các sản phẩm nếu danh mục không có cấp 2."""
+    if c.subs:
+        return [(s.slug, s.name) for s in c.subs]
+    return [(p.slug, p.name) for p in c.items]
+
+
+def mega():
+    tabs, panes = [], []
+    for i, c in enumerate(CATALOG):
+        act = " active" if i == 0 else ""
+        links = "".join(f'<li><a href="{h}.html">{esc(t)}</a></li>' for h, t in leaf_links(c))
+        tabs.append(f'<li><a class="mega-tab{act}" href="{c.slug}.html" data-mega-tab="{i}">{esc(c.name)}<span aria-hidden="true">›</span></a>'
+                    f'<ul class="mega-mob">{links}</ul></li>')
+        panes.append(f'<div class="mega-pane{act}" data-mega-pane="{i}"><div><p class="mega-title">{esc(c.name)}</p><p class="mega-desc">{c.desc}</p>'
+                     f'<ul class="mega-links">{links}</ul>'
+                     f'<a class="btn-pill" href="{c.slug}.html">Xem sản phẩm {esc(lc(c.name))} <span aria-hidden="true">→</span></a></div>'
+                     f'<img src="assets/img/{c.img}" alt="" loading="lazy"></div>')
+    return (f'<div class="dropdown mega"><ul class="mega-tabs">{"".join(tabs)}'
+            f'<li class="mega-all"><a href="san-pham.html">Xem tất cả sản phẩm <span aria-hidden="true">→</span></a></li></ul>'
+            f'<div class="mega-panes">{"".join(panes)}</div></div>')
+
+
+def pcard(c, p, extra=False):
+    img = pimgs(c, p)[0]
+    return (f'<article class="card"{" data-extra" if extra else ""}><a class="card-media" href="{p.slug}.html">'
+            f'<img src="assets/img/{img}" alt="{esc(p.name)}" loading="lazy"></a>'
+            f'<div class="card-body"><h3><a href="{p.slug}.html">{esc(p.name)}</a></h3><div class="card-foot stack">'
+            f'<a class="link-arrow" href="{p.slug}.html">Xem chi tiết</a>'
+            f'<a class="quote-link" href="lien-he.html#bao-gia">{icon("doc")}Nhận báo giá</a></div></div></article>')
+
+
+def cat_grid():
+    """Khối danh mục trên trang chủ: 3 thẻ lớn + các thẻ còn lại."""
+    out = []
+    for i, c in enumerate(CATALOG):
+        links = leaf_links(c)
+        sub = " ".join(f'<a href="{h}.html">{esc(t)}</a>' for h, t in links[:2])
+        if len(links) > 2:
+            sub += f' <span class="more">+{len(links) - 2}</span>'
+        tag = f'<span class="card-tag">{c.tag}</span>' if c.tag else ""
+        out.append(f'''      <article class="cat-card{" lg" if i < 3 else ""} reveal">
+        <a class="cat-media" href="{c.slug}.html"><img src="assets/img/{c.img}" alt="{esc(c.name)}" loading="lazy">{tag}</a>
+        <div class="cat-body">
+          <h3><a href="{c.slug}.html">{esc(c.name)}</a></h3>
+          <p>{c.desc}</p>
+          <div class="cat-subs">{sub}</div>
+          <a class="link-arrow" href="{c.slug}.html">Xem sản phẩm</a>
+        </div>
+      </article>''')
+    return "\n".join(out)
+
+
+def overview():
+    """Trang Sản phẩm tổng: mỗi danh mục một thẻ giới thiệu + 4 sản phẩm tiêu biểu."""
+    tabs = "".join(f'<a href="#{c.slug}">{esc(c.name)}</a>' for c in CATALOG)
+    groups = []
+    for c in CATALOG:
+        cards = "".join(pcard(c, p, extra=k >= 4) for k, p in enumerate(c.items))
+        groups.append(f'''  <section class="group" id="{c.slug}">
+    <div class="group-banner"><a href="{c.slug}.html"><img src="assets/img/{c.img}" alt="{esc(c.name)}" loading="lazy"></a><div><h2><a href="{c.slug}.html">{esc(c.name)}</a></h2><p>{c.desc}</p><a class="link-arrow" href="{c.slug}.html">Xem tất cả {esc(lc(c.name))} ({len(c.items)} sản phẩm)</a></div></div>
+    <div class="cards four">{cards}</div>
+  </section>''')
+    return f'''<div class="container shop-lead"><p>Saigondep HomeSpa cung cấp, thiết kế và thi công trọn gói phòng xông hơi, máy xông hơi, bồn tắm massage, bể sục nóng lạnh, máy gia nhiệt, bể bơi và phụ kiện hồ bơi — thiết bị chính hãng, khảo sát và tư vấn miễn phí tại TP.HCM.</p></div>
+<nav class="tabs-nav" aria-label="Nhóm sản phẩm"><div class="container">{tabs}</div></nav>
+<div class="container">
+  <p data-search-note hidden style="margin-top:32px;padding:14px 18px;background:var(--cream);border-radius:12px">Kết quả tìm kiếm cho “<b></b>” — <a class="link-arrow" href="san-pham.html">Xem tất cả sản phẩm</a></p>
+{chr(10).join(groups)}
+  <section class="section-sm prose">
+    <h2>Vì sao nên mua sản phẩm tại Saigondep HomeSpa?</h2>
+    <p>Saigondep HomeSpa không chỉ bán thiết bị mà cung cấp giải pháp trọn gói: khảo sát, tính toán công suất, thiết kế 3D, thi công và bảo trì. Nhờ vậy, mỗi sản phẩm được lắp đặt đúng kỹ thuật và vận hành bền bỉ.</p>
+    <ul>
+      <li>Gỗ làm phòng xông hơi được xử lý chống ẩm, chống cong vênh.</li>
+      <li>Thiết bị chính hãng, có chứng từ và tem bảo hành.</li>
+      <li>Tư vấn đúng công suất — không bán thừa, không thiếu.</li>
+    </ul>
+  </section>
+</div>'''
+
+
+def crumbs(items):
+    li = "".join(f'<li><a href="{h}">{esc(t)}</a></li>' if h else f'<li aria-current="page">{esc(t)}</li>' for t, h in items)
+    return f'<nav aria-label="Đường dẫn"><ol class="crumbs">{li}</ol></nav>'
+
+
+def slim_banner(title, crumb_items, img):
+    return f'''<section class="page-banner slim">
+  <img src="assets/img/{img}" alt="" fetchpriority="high">
+  <div class="container">{crumbs(crumb_items)}<h1>{esc(title)}</h1></div>
+</section>'''
+
+
+def help_card():
+    return f'''<div class="help-card">
+        <p class="help-title">Cần tư vấn chọn sản phẩm?</p>
+        <p>Kỹ thuật viên Saigondep HomeSpa tư vấn miễn phí, khảo sát tận nơi.</p>
+        <a class="help-phone" href="tel:{HOTLINE_TEL}">{icon("phone")}{HOTLINE}</a>
+        <a class="btn btn-primary btn-sm" href="lien-he.html#bao-gia">{icon("doc")}Nhận báo giá</a>
+        <a class="btn btn-sm help-zalo" href="{ZALO}" target="_blank" rel="noopener">{icon("chat")}Chat Zalo</a>
+      </div>'''
+
+
+def sidebar(cur_c, cur_s=None):
+    rows = []
+    for c in CATALOG:
+        subs = "".join(f'<li><a href="{s.slug}.html"{on(s is cur_s)}>{esc(s.name)}<small>{len(s.items)}</small></a></li>' for s in c.subs)
+        rows.append(f'<li{on(c is cur_c, "open")}><a href="{c.slug}.html"{on(c is cur_c and cur_s is None)}>{esc(c.name)}<small>{len(c.items)}</small></a>'
+                    + (f'<ul>{subs}</ul>' if subs else "") + '</li>')
+    return f'''<aside class="shop-side">
+      <div class="side-box"><p class="side-title">{icon("menu")}Danh mục sản phẩm</p><ul class="side-tree">{"".join(rows)}</ul></div>
+      {help_card()}
+    </aside>'''
+
+
+def empty_box(title):
+    return f'''<div class="empty-box">{icon("cube")}<h3>Sản phẩm đang được cập nhật</h3>
+      <p>Mẫu {esc(lc(title))} mới đang được Saigondep HomeSpa cập nhật. Liên hệ ngay để được tư vấn và nhận báo giá phù hợp với không gian nhà bạn.</p>
+      <div class="actions"><a class="btn btn-primary" href="lien-he.html#bao-gia">{icon("doc")}Nhận tư vấn &amp; báo giá</a><a class="btn btn-outline" href="tel:{HOTLINE_TEL}">{icon("phone")}{HOTLINE}</a></div></div>'''
+
+
+def shop_page(c, s=None):
+    items = s.items if s else c.items
+    title = s.name if s else c.name
+    crumb = [("Trang chủ", "index.html"), ("Sản phẩm", "san-pham.html")]
+    crumb += [(c.name, f"{c.slug}.html"), (s.name, None)] if s else [(c.name, None)]
+    pills = ""
+    if c.subs:
+        pl = [f'<a href="{c.slug}.html"{on(s is None)}>Tất cả <small>{len(c.items)}</small></a>']
+        pl += [f'<a href="{x.slug}.html"{on(x is s)}>{esc(x.name)} <small>{len(x.items)}</small></a>' for x in c.subs]
+        pills = f'<nav class="pills" aria-label="Nhóm {esc(c.name)}">{"".join(pl)}</nav>'
+    intro = f'<p>{s.desc if s else c.desc}</p>' + ("" if s else f'<p>{c.about}</p>')
+    grid = (f'<p class="count"><b>{len(items)}</b> sản phẩm</p><div class="pgrid">{"".join(pcard(c, p) for p in items)}</div>'
+            if items else empty_box(title))
+    perks = "".join(f"<li>{x}</li>" for x in c.perks)
+    return f'''{slim_banner(title, crumb, c.img)}
+<section class="section-sm">
+  <div class="container shop">
+    {sidebar(c, s)}
+    <div class="shop-main">
+      {pills}
+      <div class="shop-intro">{intro}<p class="hint">Nhấn vào mẫu bạn thích để xem thông tin chi tiết.</p></div>
+      {grid}
+      <div class="shop-about">
+        <h2>Vì sao chọn {esc(lc(c.name))} tại Saigondep HomeSpa?</h2>
+        <ul class="checks">{perks}</ul>
+        <div class="actions"><a class="btn btn-primary" href="lien-he.html#bao-gia">{icon("doc")}Nhận báo giá miễn phí</a><a class="link-arrow" href="du-an.html">Xem dự án thực tế</a></div>
+      </div>
+    </div>
+  </div>
+</section>'''
+
+
+def specs_for(c, s, p):
+    d = {}
+    m = re.search(r"(\d+)\s*[–-]\s*(\d+)\s*người", p.name)
+    if m:
+        d["Số người"] = f"{m.group(1)}–{m.group(2)} người"
+    m = re.search(r"(\d+)\s*kW", p.name, re.I)
+    if m:
+        d["Công suất"] = f"{m.group(1)} kW"
+    m = re.search(r"\b([A-Z](?:-\d+)?)\b", p.name)
+    if m:
+        d["Mã sản phẩm"] = m.group(1)
+    d["Danh mục"] = (s or c).name
+    d["Tư vấn, khảo sát"] = "Miễn phí tận nơi"
+    d["Lắp đặt"] = "Trọn gói tại TP.HCM và các tỉnh lân cận"
+    d["Bảo hành"] = "Theo chính sách hãng và hợp đồng thi công"
+    d.update(p.specs)
+    return d
+
+
+def product_page(p):
+    c, s = locate(p)
+    imgs = pimgs(c, p)
+    group = s or c
+    crumb = [("Trang chủ", "index.html"), ("Sản phẩm", "san-pham.html"), (c.name, f"{c.slug}.html")]
+    if s:
+        crumb.append((s.name, f"{s.slug}.html"))
+    crumb.append((p.name, None))
+    thumbs = "".join(f'<button type="button"{on(k == 0, "active")} aria-label="Ảnh {k + 1}"><img src="assets/img/{im}" alt="" loading="lazy"></button>'
+                     for k, im in enumerate(imgs))
+    sp = specs_for(c, s, p)
+    keys = [k for k in ("Số người", "Công suất", "Mã sản phẩm") if k in sp][:2] or ["Tư vấn, khảo sát"]
+    boxes = f'<div><small>Danh mục</small><a href="{group.slug}.html">{esc(group.name)}</a></div>'
+    boxes += "".join(f'<div><small>{k}</small><b>{esc(sp[k])}</b></div>' for k in keys)
+    perks = "".join(f"<li>{x}</li>" for x in c.perks)
+    table = "".join(f"<tr><th>{k}</th><td>{esc(v)}</td></tr>" for k, v in sp.items())
+    sibs = [x for x in group.items if x is not p] + [x for x in c.items if x not in group.items]
+    related = "".join(pcard(c, x) for x in sibs[:4])
+    rel = (f'''<section class="section-sm">
+  <div class="container">
+    <div class="head-row"><div class="section-head left"><span class="eyebrow">Sản phẩm liên quan</span><h2>Có thể bạn quan tâm</h2></div><a class="btn-pill" href="{group.slug}.html">Xem tất cả <span aria-hidden="true">→</span></a></div>
+    <div class="cards four">{related}</div>
+  </div>
+</section>''' if related else "")
+    return f'''{slim_banner(p.name, crumb, c.img)}
+<!-- TODO: ảnh minh họa và thông số mẫu — cập nhật theo sản phẩm thật trong _src/catalog.py -->
+<section class="section-sm">
+  <div class="container pd">
+    <div class="gallery">
+      <div class="main"><img src="assets/img/{imgs[0]}" alt="{esc(p.name)}"></div>
+      <div class="thumbs">{thumbs}</div>
+    </div>
+    <div class="pd-info">
+      <div class="pd-boxes">{boxes}</div>
+      <p class="pd-sub">Ưu điểm nổi bật:</p>
+      <ul class="checks">{perks}</ul>
+      <a class="btn btn-primary pd-quote" href="lien-he.html#bao-gia">{icon("doc")}Nhận báo giá sản phẩm này</a>
+      <div class="pd-actions">
+        <a class="btn btn-outline" href="tel:{HOTLINE_TEL}">{icon("phone")}{HOTLINE}</a>
+        <a class="btn help-zalo" href="{ZALO}" target="_blank" rel="noopener">{icon("chat")}Chat Zalo</a>
+      </div>
+      <div class="perks">
+        <div>{icon("ruler")}Tư vấn, thiết kế miễn phí</div>
+        <div>{icon("award")}Thiết bị nhập khẩu chính hãng</div>
+        <div>{icon("truck")}Lắp đặt, thi công tận nơi</div>
+        <div>{icon("headset")}Hỗ trợ kỹ thuật, bảo hành</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section-sm bg-soft">
+  <div class="container pd-detail">
+    <div class="prose">
+      <h2>Thông tin chi tiết</h2>
+      <p><b>{esc(p.name)}</b> thuộc nhóm {esc(lc(group.name))} của Saigondep HomeSpa. {group.desc}</p>
+      <p>{c.about}</p>
+      <h3>Thông số</h3>
+      <table class="spec">{table}</table>
+      <h3>Quy trình lắp đặt</h3>
+      <ol>
+        <li>Tiếp nhận nhu cầu, tư vấn phương án phù hợp.</li>
+        <li>Khảo sát thực tế, đo đạc vị trí lắp đặt.</li>
+        <li>Thiết kế, báo giá chi tiết từng hạng mục.</li>
+        <li>Thi công, lắp đặt và chạy thử.</li>
+        <li>Bàn giao, hướng dẫn sử dụng và bảo hành.</li>
+      </ol>
+    </div>
+    <aside class="pd-side">{help_card()}</aside>
+  </div>
+</section>
+{rel}'''
+
+
+def build_shop():
+    """Sinh trang cho mọi danh mục, nhóm, sản phẩm trong catalog.py; xóa trang của mục đã bỏ khỏi catalog."""
+    pages = []
+    for c in CATALOG:
+        pages.append((c.slug, c.name, f"{c.name} chính hãng tại Saigondep HomeSpa — {c.desc}", shop_page(c)))
+        for s in c.subs:
+            pages.append((s.slug, s.name, f"{s.name} tại Saigondep HomeSpa — {s.desc} Tư vấn, khảo sát miễn phí tại TP.HCM.", shop_page(c, s)))
+        for p in c.items:
+            pages.append((p.slug, p.name, f"{p.name} tại Saigondep HomeSpa: tư vấn, khảo sát miễn phí, lắp đặt trọn gói tại TP.HCM. Hotline {HOTLINE}.", product_page(p)))
+    fixed = {f[:-5] for f, *_ in PAGES}
+    slugs = [x[0] for x in pages]
+    dup = {x for x in slugs if slugs.count(x) > 1 or x in fixed}
+    assert not dup, f"Trùng đường dẫn, hãy đặt slug khác: {dup}"
+    for slug, title, desc, body in pages:
+        file = f"{slug}.html"
+        html = head(title, desc, file) + header("san-pham") + f'<main id="main">\n{body}\n</main>\n' + footer()
+        (SITE / file).write_text(html, encoding="utf-8")
+    listing = SRC / "generated.txt"
+    old = set(listing.read_text(encoding="utf-8").split()) if listing.exists() else set()
+    new = {f"{x}.html" for x in slugs}
+    for f in old - new:
+        (SITE / f).unlink(missing_ok=True)
+        print("removed", f)
+    listing.write_text("\n".join(sorted(new)) + "\n", encoding="utf-8")
+    print(f"built {len(pages)} shop pages")
+
+
 # ---------- Danh sách trang ----------
 PAGES = [
     # file, title, description, menu active, banner (title, desc, img) or None
@@ -257,8 +564,6 @@ PAGES = [
      "gioi-thieu", ("Về Saigondep HomeSpa", "Mang trải nghiệm spa cao cấp về tận ngôi nhà của bạn — tận tâm từ bản vẽ đến ngày bàn giao.", "gioi-thieu.jpg")),
     ("san-pham.html", "Sản phẩm", "Phòng xông hơi, máy xông hơi, bồn tắm massage, bể sục nóng lạnh, máy gia nhiệt, bể bơi và phụ kiện chính hãng tại Saigondep HomeSpa.",
      "san-pham", ("Sản phẩm", "Giải pháp xông hơi – spa – bể bơi trọn gói, thiết bị chính hãng, bảo hành dài hạn.", "sp-xong-kho.jpg")),
-    ("san-pham-chi-tiet.html", "Phòng xông hơi khô gia đình 2–3 người", "Phòng xông hơi khô gia đình 2–3 người gỗ thông Phần Lan, máy xông hơi chính hãng, lắp đặt trọn gói tại TP.HCM.",
-     "san-pham", None),
     ("dich-vu.html", "Dịch vụ", "Dịch vụ thiết kế, thi công phòng xông hơi gia đình, spa khách sạn, bể bơi, bể sục và bảo trì tại TP.HCM.",
      "dich-vu", ("Dịch vụ thiết kế & thi công", "Từ khảo sát, thiết kế 3D đến thi công và bảo trì — một đầu mối duy nhất cho toàn bộ không gian spa.", "hero-2.jpg")),
     ("du-an.html", "Dự án thực tế", "Các công trình phòng xông hơi, bể sục, bể bơi do Saigondep HomeSpa thiết kế và thi công.",
@@ -275,21 +580,24 @@ PAGES = [
 def build():
     for file, title, desc, active, ban in PAGES:
         src = SRC / "pages" / file
-        if not src.exists():
+        if not src.exists() and file != "san-pham.html":
             print("skip", file)
             continue
-        body = src.read_text(encoding="utf-8")
+        body = overview() if file == "san-pham.html" else src.read_text(encoding="utf-8")
+        body = body.replace("{{CAT_GRID}}", cat_grid())
+        for old, new in OLD_ANCHORS.items():
+            body = body.replace(f"san-pham.html#{old}", f"{new}.html")
         body = body.replace("{{HOTLINE}}", HOTLINE).replace("{{HOTLINE_TEL}}", HOTLINE_TEL) \
                    .replace("{{TECH}}", TECH).replace("{{TECH_TEL}}", TECH_TEL) \
                    .replace("{{EMAIL}}", EMAIL).replace("{{ADDRESS}}", ADDRESS) \
                    .replace("{{ZALO}}", ZALO).replace("{{COMPANY}}", COMPANY).replace("{{TAX}}", TAX)
         # {{icon:name}} → SVG
-        import re
         body = re.sub(r"\{\{icon:(\w+)\}\}", lambda m: icon(m.group(1)), body)
         top = banner(ban[0], ban[1], ban[0], ban[2]) if ban else ""
         html = head(title, desc, file) + header(active) + f'<main id="main">\n{top}\n{body}\n</main>\n' + footer()
         (SITE / file).write_text(html, encoding="utf-8")
         print("built", file)
+    build_shop()
 
 
 if __name__ == "__main__":
