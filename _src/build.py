@@ -5,7 +5,8 @@ Chạy:  python site/_src/build.py   → tạo các file .html trong thư mục 
 """
 from pathlib import Path
 import re
-from catalog import CATALOG
+from catalog import CATALOG, slugify
+from content import PROJECTS, POSTS, PROJECT_FILTERS
 
 SRC = Path(__file__).parent
 SITE = SRC.parent
@@ -59,6 +60,15 @@ def icon(name, cls=""):
 FB_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9a1 1 0 0 1 1-1z"/></svg>'
 YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>'
 ZALO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16" text-anchor="middle" font-size="9" font-weight="800" font-family="Arial" fill="currentColor">Zalo</text></svg>'
+
+def social(zalo=False):
+    """Nút mạng xã hội — chỉ hiện khi đã điền link thật (FACEBOOK, YOUTUBE ở đầu file)."""
+    links = [(u, n, svg) for u, n, svg in ((FACEBOOK, "Facebook", FB_SVG), (YOUTUBE, "YouTube", YT_SVG)) if u and u != "#"]
+    html = "".join(f'<a href="{u}" aria-label="{n}" target="_blank" rel="noopener">{svg}</a>' for u, n, svg in links)
+    if zalo:
+        html += f'<a href="{ZALO}" aria-label="Zalo" target="_blank" rel="noopener">{ZALO_SVG}</a>'
+    return f'<div class="social">{html}</div>' if html else ""
+
 
 # ---------- Menu ----------
 SERVICES = [
@@ -131,7 +141,7 @@ def header(active):
     <div class="topbar-right">
       <a class="mail" href="mailto:{EMAIL}">{EMAIL}</a>
       <a class="quote" href="lien-he.html#bao-gia">Nhận báo giá</a>
-      <div class="social"><a href="{FACEBOOK}" aria-label="Facebook">{FB_SVG}</a><a href="{YOUTUBE}" aria-label="YouTube">{YT_SVG}</a></div>
+      {social()}
     </div>
   </div>
 </div>
@@ -183,7 +193,7 @@ def footer():
         <li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
         <li>{icon("id")}<span>MST: {TAX}</span></li>
       </ul>
-      <div class="social"><a href="{FACEBOOK}" aria-label="Facebook">{FB_SVG}</a><a href="{YOUTUBE}" aria-label="YouTube">{YT_SVG}</a><a href="{ZALO}" aria-label="Zalo" target="_blank" rel="noopener">{ZALO_SVG}</a></div>
+      {social(True)}
     </div>
     <div>
       <h3>Sản phẩm</h3>
@@ -443,10 +453,12 @@ def specs_for(c, s, p):
     m = re.search(r"(\d+)\s*kW", p.name, re.I)
     if m:
         d["Công suất"] = f"{m.group(1)} kW"
-    m = re.search(r"\b([A-Z](?:-\d+)?)\b", p.name)
-    if m:
-        d["Mã sản phẩm"] = m.group(1)
+    m = re.search(r"\b([A-Z])(-\d+)?\b", p.name)
+    if m and m.group(2):
+        d["Mã sản phẩm"] = m.group(0)
     d["Danh mục"] = (s or c).name
+    # Thương hiệu: ghi riêng trong catalog > chữ cái mã trong tên (A, B…) > thương hiệu chung của danh mục
+    d["Thương hiệu"] = p.brand or (m.group(1) if m else "") or c.brand or "Đang cập nhật"
     d["Tư vấn, khảo sát"] = "Miễn phí tận nơi"
     d["Lắp đặt"] = "Trọn gói tại TP.HCM và các tỉnh lân cận"
     d["Bảo hành"] = "Theo chính sách hãng và hợp đồng thi công"
@@ -465,8 +477,9 @@ def product_page(p):
     thumbs = "".join(f'<button type="button"{on(k == 0, "active")} aria-label="Ảnh {k + 1}"><img src="assets/img/{im}" alt="" loading="lazy"></button>'
                      for k, im in enumerate(imgs))
     sp = specs_for(c, s, p)
-    keys = [k for k in ("Số người", "Công suất", "Mã sản phẩm") if k in sp][:2] or ["Tư vấn, khảo sát"]
+    keys = [k for k in ("Số người", "Công suất", "Mã sản phẩm") if k in sp][:2] or ["Tư vấn, khảo sát", "Lắp đặt"]
     boxes = f'<div><small>Danh mục</small><a href="{group.slug}.html">{esc(group.name)}</a></div>'
+    boxes += f'<div class="brand-box"><small>Thương hiệu</small><b>{esc(sp["Thương hiệu"])}</b></div>'
     boxes += "".join(f'<div><small>{k}</small><b>{esc(sp[k])}</b></div>' for k in keys)
     perks = "".join(f"<li>{x}</li>" for x in c.perks)
     table = "".join(f"<tr><th>{k}</th><td>{esc(v)}</td></tr>" for k, v in sp.items())
@@ -530,19 +543,23 @@ def product_page(p):
 def build_shop():
     """Sinh trang cho mọi danh mục, nhóm, sản phẩm trong catalog.py; xóa trang của mục đã bỏ khỏi catalog."""
     pages = []
+    for pj in PROJECTS:
+        pages.append((pj.slug, pj.title, f"{pj.title} — {pj.intro}", project_page(pj), "du-an"))
+    for po in POSTS:
+        pages.append((po.slug, po.title, po.summary + " " + po.lead[:110], post_page(po), "kien-thuc"))
     for c in CATALOG:
-        pages.append((c.slug, c.name, f"{c.name} chính hãng tại Saigondep HomeSpa — {c.desc}", shop_page(c)))
+        pages.append((c.slug, c.name, f"{c.name} chính hãng tại Saigondep HomeSpa — {c.desc}", shop_page(c), "san-pham"))
         for s in c.subs:
-            pages.append((s.slug, s.name, f"{s.name} tại Saigondep HomeSpa — {s.desc} Tư vấn, khảo sát miễn phí tại TP.HCM.", shop_page(c, s)))
+            pages.append((s.slug, s.name, f"{s.name} tại Saigondep HomeSpa — {s.desc} Tư vấn, khảo sát miễn phí tại TP.HCM.", shop_page(c, s), "san-pham"))
         for p in c.items:
-            pages.append((p.slug, p.name, f"{p.name} tại Saigondep HomeSpa: tư vấn, khảo sát miễn phí, lắp đặt trọn gói tại TP.HCM. Hotline {HOTLINE}.", product_page(p)))
+            pages.append((p.slug, p.name, f"{p.name} tại Saigondep HomeSpa: tư vấn, khảo sát miễn phí, lắp đặt trọn gói tại TP.HCM. Hotline {HOTLINE}.", product_page(p), "san-pham"))
     fixed = {f[:-5] for f, *_ in PAGES}
     slugs = [x[0] for x in pages]
     dup = {x for x in slugs if slugs.count(x) > 1 or x in fixed}
     assert not dup, f"Trùng đường dẫn, hãy đặt slug khác: {dup}"
-    for slug, title, desc, body in pages:
+    for slug, title, desc, body, active in pages:
         file = f"{slug}.html"
-        html = head(title, desc, file) + header("san-pham") + f'<main id="main">\n{body}\n</main>\n' + footer()
+        html = head(title, desc, file) + header(active) + f'<main id="main">\n{body}\n</main>\n' + footer()
         (SITE / file).write_text(html, encoding="utf-8")
     listing = SRC / "generated.txt"
     old = set(listing.read_text(encoding="utf-8").split()) if listing.exists() else set()
@@ -551,7 +568,189 @@ def build_shop():
         (SITE / f).unlink(missing_ok=True)
         print("removed", f)
     listing.write_text("\n".join(sorted(new)) + "\n", encoding="utf-8")
-    print(f"built {len(pages)} shop pages")
+    print(f"built {len(pages)} generated pages (projects, posts, shop)")
+
+
+
+# ---------- Dự án thực tế & Kiến thức: danh sách + trang chi tiết (dữ liệu trong _src/content.py) ----------
+def product_by_slug(slug):
+    for c in CATALOG:
+        for p in c.items:
+            if p.slug == slug:
+                return c, p
+    raise KeyError(f"Không tìm thấy sản phẩm '{slug}' trong catalog.py")
+
+
+def mini_products(slugs, title="Sản phẩm nên xem"):
+    if not slugs:
+        return ""
+    rows = []
+    for sl in slugs:
+        c, p = product_by_slug(sl)
+        rows.append(f'<li><a href="{p.slug}.html"><img src="assets/img/{pimgs(c, p)[0]}" alt="" loading="lazy"><span>{esc(p.name)}</span></a></li>')
+    return f'<div class="side-box"><p class="side-title">{icon("cube")}{title}</p><ul class="mini-list">{"".join(rows)}</ul></div>'
+
+
+def project_card(pj, cls="", lazy=True):
+    big = "big" in cls.split()
+    extra = f"<p>{pj.intro}</p>" if big else ""
+    return (f'<a class="pj {cls}" data-cat="{pj.cats}" href="{pj.slug}.html"><img src="assets/img/{pj.imgs[0]}" alt="{esc(pj.title)}"{" loading=\"lazy\"" if lazy else ""}>'
+            f'<div class="pj-meta"><span class="pj-badge">{icon("home")}Dự án thực tế</span><h3>{esc(pj.title)}</h3>{extra}</div></a>')
+
+
+def project_feature():
+    """Khối dự án trang chủ: 1 thẻ lớn + 4 thẻ nhỏ."""
+    return "\n".join("      " + project_card(pj, "big reveal" if i == 0 else "reveal") for i, pj in enumerate(PROJECTS[:5]))
+
+
+def projects_list():
+    btns = "".join(f'<button{on(k == "all", "active")} type="button" data-filter="{k}">{t}</button>' for k, t in PROJECT_FILTERS)
+    cards = "\n".join("      " + project_card(pj) for pj in PROJECTS)
+    return f'''<section class="section">
+  <div class="container">
+    <div class="filters" data-filter-group="#project-grid" role="group" aria-label="Lọc dự án">{btns}</div>
+    <!-- TODO: dự án minh họa — thay bằng công trình thật trong _src/content.py -->
+    <div class="pj-grid" id="project-grid">
+{cards}
+    </div>
+  </div>
+</section>'''
+
+
+def cta_card(title, text, btn):
+    return f'''<div class="help-card">
+        <span class="eyebrow">Dự án thực tế</span>
+        <p class="help-title">{title}</p>
+        <p>{text}</p>
+        <a class="btn btn-primary btn-sm" href="lien-he.html#bao-gia">{icon("doc")}{btn}</a>
+        <a class="help-phone" href="tel:{HOTLINE_TEL}">{icon("phone")}{HOTLINE}</a>
+        <a class="btn btn-sm help-zalo" href="{ZALO}" target="_blank" rel="noopener">{icon("chat")}Chat Zalo</a>
+      </div>'''
+
+
+def project_page(pj):
+    crumb = [("Trang chủ", "index.html"), ("Dự án thực tế", "du-an.html"), (pj.title, None)]
+    g = pj.imgs[:5]
+    mosaic = "".join(f'<a href="assets/img/{im}" class="m{k}" target="_blank" rel="noopener"><img src="assets/img/{im}" alt="{esc(pj.title)} — ảnh {k + 1}"{" loading=\"lazy\"" if k else ""}></a>'
+                     for k, im in enumerate(g))
+    items = "".join(f"<li>{x}</li>" for x in pj.items)
+    rows = [("Tên dự án", esc(pj.title)), ("Chủ đầu tư", esc(pj.owner)), ("Địa điểm", esc(pj.place)), ("Hạng mục", esc(pj.kind)),
+            ("Vật liệu, thiết bị", f"<ul>{items}</ul>")]
+    if pj.duration:
+        rows.append(("Thời gian thi công", esc(pj.duration)))
+    table = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows)
+    used = ""
+    if pj.products:
+        cards = "".join(pcard(*product_by_slug(sl)) for sl in pj.products)
+        used = f'<h2>Sản phẩm sử dụng trong dự án</h2><div class="pgrid used">{cards}</div>'
+    others = [x for x in PROJECTS if x is not pj and set(x.cats.split()) & set(pj.cats.split())]
+    others += [x for x in PROJECTS if x is not pj and x not in others]
+    more = "\n".join(project_card(x) for x in others[:3])
+    return f'''{slim_banner(pj.title, crumb, pj.imgs[0])}
+<!-- TODO: dự án minh họa — thay ảnh và thông tin thật trong _src/content.py -->
+<section class="section-sm">
+  <div class="container">
+    <div class="mosaic">{mosaic}</div>
+  </div>
+</section>
+<section class="section-sm pt0">
+  <div class="container pd-detail">
+    <article class="prose">
+      <p class="lead-in">{pj.intro}</p>
+      <h2>Thông tin dự án</h2>
+      <table class="spec info">{table}</table>
+      <h2>Yêu cầu của khách hàng</h2>
+      <p>{pj.need}</p>
+      <h2>Giải pháp của Saigondep HomeSpa</h2>
+      <p>{pj.solution}</p>
+      <h2>Kết quả</h2>
+      <p>{pj.result}</p>
+      {used}
+    </article>
+    <aside class="pd-side">{cta_card("Bạn muốn công trình tương tự?", "Khảo sát, tư vấn thiết kế và báo giá phù hợp với không gian của bạn.", "Nhận báo giá dự án tương tự")}</aside>
+  </div>
+</section>
+<section class="section-sm bg-soft">
+  <div class="container">
+    <div class="head-row"><div class="section-head left"><span class="eyebrow">Dự án thực tế</span><h2>Dự án khác</h2></div><a class="btn-pill" href="du-an.html">Xem tất cả dự án <span aria-hidden="true">→</span></a></div>
+    <div class="pj-grid">{more}</div>
+  </div>
+</section>'''
+
+
+def post_card(po, cls="card post"):
+    return (f'<article class="{cls}" data-cat="{slugify(po.topic)}"><a class="card-media" href="{po.slug}.html"><img src="assets/img/{po.img}" alt="{esc(po.title)}" loading="lazy"></a>'
+            f'<div class="card-body"><time>{po.topic}</time><h3><a href="{po.slug}.html">{esc(po.title)}</a></h3><p>{po.summary}</p>'
+            f'<div class="card-foot"><a class="link-arrow" href="{po.slug}.html">Đọc tiếp</a></div></div></article>')
+
+
+def blog_cards():
+    return "\n".join("      " + post_card(po, "card post reveal") for po in POSTS[:3])
+
+
+def featured_list(exclude=None):
+    rows = "".join(f'<li><a href="{po.slug}.html"><img src="assets/img/{po.img}" alt="" loading="lazy"><span>{esc(po.title)}</span></a></li>'
+                   for po in POSTS if po is not exclude)
+    return f'<div class="side-box"><p class="side-title">{icon("award")}Bài viết nổi bật</p><ul class="mini-list">{rows}</ul></div>'
+
+
+def posts_list():
+    topics = []
+    for po in POSTS:
+        if po.topic not in topics:
+            topics.append(po.topic)
+    btns = '<button class="active" type="button" data-filter="all">Tất cả</button>' + "".join(
+        f'<button type="button" data-filter="{slugify(t)}">{t}</button>' for t in topics)
+    cards = "\n".join("        " + post_card(po) for po in POSTS)
+    return f'''<section class="section">
+  <div class="container shop blog-wrap">
+    <div class="shop-main">
+      <div class="filters left" data-filter-group="#post-grid" role="group" aria-label="Lọc bài viết">{btns}</div>
+      <div class="pgrid posts" id="post-grid">
+{cards}
+      </div>
+    </div>
+    <aside class="shop-side">
+      {mini_products(["phong-xong-hoi-kho-1-2-nguoi", "may-xong-hoi-kho-a-8kw", "be-suc-ngoai-troi", "bon-tam-massage-a-123"])}
+      {help_card()}
+    </aside>
+  </div>
+</section>'''
+
+
+def post_page(po):
+    crumb = [("Trang chủ", "index.html"), ("Kiến thức", "kien-thuc.html"), (po.topic, None)]
+    toc, body = [], []
+    for k, (h, html) in enumerate(po.sections, 1):
+        hid = f"muc-{k}"
+        toc.append(f'<li><a href="#{hid}">{esc(h)}</a></li>')
+        body.append(f'<h2 id="{hid}">{esc(h)}</h2>{html}')
+    related = "".join(post_card(x) for x in [x for x in POSTS if x is not po][:3])
+    return f'''{slim_banner(po.title, crumb, po.img)}
+<section class="section-sm">
+  <div class="container pd-detail">
+    <article class="prose post-body">
+      <p class="post-meta"><span>{po.topic}</span><span>{po.minutes} phút đọc</span><span>Saigondep HomeSpa</span></p>
+      <p class="lead-in">{po.lead}</p>
+      <figure><img src="assets/img/{po.img}" alt="{esc(po.caption)}"><figcaption>{esc(po.caption)}</figcaption></figure>
+      <details class="toc" open><summary>{icon("menu")}Mục lục</summary><ol{' class="plain"' if po.sections[0][0][:1].isdigit() else ''}>{"".join(toc)}</ol></details>
+      {"".join(body)}
+      <div class="post-cta"><p><b>Cần tư vấn cho công trình của bạn?</b> Kỹ thuật viên Saigondep HomeSpa khảo sát, thiết kế 3D và báo giá miễn phí.</p>
+        <div class="actions"><a class="btn btn-primary" href="lien-he.html#bao-gia">{icon("doc")}Nhận báo giá miễn phí</a><a class="btn btn-outline" href="tel:{HOTLINE_TEL}">{icon("phone")}{HOTLINE}</a></div></div>
+    </article>
+    <aside class="pd-side side-stack">
+      {featured_list(po)}
+      {mini_products(po.products)}
+      <a class="btn btn-dark side-all" href="dich-vu.html">Xem tất cả dịch vụ <span aria-hidden="true">→</span></a>
+    </aside>
+  </div>
+</section>
+<section class="section-sm bg-soft">
+  <div class="container">
+    <div class="head-row"><div class="section-head left"><span class="eyebrow">Kiến thức</span><h2>Bài viết liên quan</h2></div><a class="btn-pill" href="kien-thuc.html">Xem tất cả <span aria-hidden="true">→</span></a></div>
+    <div class="cards">{related}</div>
+  </div>
+</section>'''
 
 
 # ---------- Danh sách trang ----------
@@ -580,11 +779,12 @@ PAGES = [
 def build():
     for file, title, desc, active, ban in PAGES:
         src = SRC / "pages" / file
-        if not src.exists() and file != "san-pham.html":
+        gen = {"san-pham.html": overview, "du-an.html": projects_list, "kien-thuc.html": posts_list}
+        if not src.exists() and file not in gen:
             print("skip", file)
             continue
-        body = overview() if file == "san-pham.html" else src.read_text(encoding="utf-8")
-        body = body.replace("{{CAT_GRID}}", cat_grid())
+        body = gen[file]() if file in gen else src.read_text(encoding="utf-8")
+        body = body.replace("{{CAT_GRID}}", cat_grid()).replace("{{PROJECT_FEATURE}}", project_feature())                    .replace("{{BLOG_CARDS}}", blog_cards())
         for old, new in OLD_ANCHORS.items():
             body = body.replace(f"san-pham.html#{old}", f"{new}.html")
         body = body.replace("{{HOTLINE}}", HOTLINE).replace("{{HOTLINE_TEL}}", HOTLINE_TEL) \

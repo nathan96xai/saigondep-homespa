@@ -4,6 +4,8 @@ Cách thêm / sửa (rồi chạy lại: python site/_src/build.py):
   • Thêm sản phẩm: thêm một dòng P("Tên sản phẩm") vào đúng nhóm.
       - Có thể kèm ảnh riêng: P("Tên", imgs=["ten-anh-1.jpg", "ten-anh-2.jpg"])  (ảnh đặt trong assets/img/)
       - Kèm thông số riêng: P("Tên", specs={"Kích thước": "1800 × 1500 × 2100 mm"})
+      - Ghi thương hiệu: P("Tên", brand="Harvia"). Nếu bỏ trống: lấy chữ cái mã trong tên (A, B…),
+        hoặc thương hiệu chung của danh mục (Cat(..., brand=...)), hoặc hiện "Đang cập nhật".
   • Thêm nhóm cấp 2: thêm một Sub("Tên nhóm", "mô tả", [ ...sản phẩm... ]) vào danh mục.
   • Danh mục không có cấp 2 (như Bồn tắm massage): để sản phẩm trực tiếp trong items=[...].
   • Thêm danh mục cấp 1 mới: thêm một Cat(...) vào CATALOG — menu, chân trang, trang chủ,
@@ -24,8 +26,8 @@ def slugify(text):
 
 
 class P:
-    def __init__(self, name, imgs=None, specs=None, slug=None):
-        self.name, self.imgs, self.specs = name, imgs, specs or {}
+    def __init__(self, name, imgs=None, specs=None, slug=None, brand=""):
+        self.name, self.imgs, self.specs, self.brand = name, imgs, specs or {}, brand
         self.slug = slug or slugify(name)
 
 
@@ -36,11 +38,12 @@ class Sub:
 
 
 class Cat:
-    def __init__(self, name, desc, img, pool, subs=(), items=(), slug=None, tag="", perks=(), about=""):
+    def __init__(self, name, desc, img, pool, subs=(), items=(), slug=None, tag="", perks=(), about="", brand=""):
         self.name, self.desc, self.img, self.pool = name, desc, img, pool
         self.subs, self.direct = list(subs), list(items)
         self.slug = slug or slugify(name)
         self.tag, self.perks, self.about = tag, list(perks), about
+        self.brand = brand  # thương hiệu mặc định cho cả danh mục (nếu sản phẩm không ghi riêng)
 
     @property
     def items(self):
@@ -52,7 +55,7 @@ CATALOG = [
     Cat("Phòng xông hơi",
         "Thiết kế, thi công phòng xông hơi khô, ướt và hồng ngoại theo kích thước riêng cho gia đình, spa, khách sạn — gỗ nhập khẩu, máy chính hãng.",
         "sp-xong-kho.jpg", ["sp-xong-kho.jpg", "da-1.jpg", "da-8.jpg", "hero-1.jpg", "sp-xong-uot.jpg", "da-6.jpg"],
-        tag="Bán chạy",
+        tag="Bán chạy", brand="Saigondep HomeSpa",
         perks=["Làm theo kích thước thực tế của không gian", "Gỗ nhập khẩu sấy, xử lý chống ẩm, không cong vênh",
                "Máy xông hơi chính hãng, điều khiển nhiệt độ, hẹn giờ", "Thi công nhanh, bàn giao trọn gói"],
         about="Xông hơi giúp cơ thể ra mồ hôi, thư giãn cơ bắp, lưu thông tuần hoàn và ngủ ngon hơn. Saigondep HomeSpa khảo sát mặt bằng, lên phương án 3D, chọn gỗ và máy phù hợp với số người sử dụng, rồi thi công trọn gói từ khung, cách nhiệt, điện đến hoàn thiện.",
@@ -109,7 +112,7 @@ CATALOG = [
         items=[P("Máy gia nhiệt A-99"), P("Máy gia nhiệt B-88")]),
     Cat("Bể bơi",
         "Thiết kế, thi công bể bơi gia đình, biệt thự, khách sạn — hệ thống lọc tuần hoàn tiết kiệm, bàn giao trọn gói.",
-        "sp-be-boi.jpg", ["sp-be-boi.jpg", "da-3.jpg", "da-5.jpg", "da-7.jpg", "hero-3.jpg"],
+        "sp-be-boi.jpg", ["sp-be-boi.jpg", "da-3.jpg", "da-5.jpg", "da-7.jpg", "hero-3.jpg"], brand="Saigondep HomeSpa",
         perks=["Thiết kế theo mặt bằng và phong cách công trình", "Chống thấm nhiều lớp, bền lâu",
                "Hệ thống lọc tuần hoàn, tiết kiệm điện", "Bảo trì, xử lý nước định kỳ"],
         about="Saigondep HomeSpa thiết kế và thi công bể bơi từ kết cấu, chống thấm, ốp lát đến hệ thống lọc, đèn và gia nhiệt — một đầu mối, một trách nhiệm.",

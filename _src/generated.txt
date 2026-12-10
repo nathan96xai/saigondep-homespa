@@ -1,3 +1,4 @@
+be-boi-gia-dinh-he-thong-loc-hoat-dong-the-nao.html
 be-boi-gia-dinh.html
 be-boi-khach-san.html
 be-boi.html
@@ -11,6 +12,16 @@ bon-tam-massage-a-123.html
 bon-tam-massage-a-456.html
 bon-tam-massage-b-345.html
 bon-tam-massage.html
+cach-ve-sinh-bao-tri-may-xong-hoi-de-dung-ben-lau.html
+chi-phi-lam-phong-xong-hoi-tai-nha-gom-nhung-gi.html
+kich-thuoc-phong-xong-hoi-gia-dinh-chuan-cho-1-4-nguoi.html
+lap-be-suc-jacuzzi-ngoai-troi-7-luu-y-quan-trong.html
+lap-dat-be-ngam-thu-gian-can-ho-quan-7.html
+lap-dat-be-suc-ngoai-troi-nha-vuon-binh-duong.html
+lap-dat-bon-tam-massage-dat-san-can-ho-quan-2.html
+lap-dat-phong-xong-hoi-gia-dinh-biet-thu-quan-2.html
+lap-dat-phong-xong-hoi-hong-ngoai-nha-pho-go-vap.html
+lap-dat-phong-xong-hoi-kho-3-nguoi-nha-pho-binh-thanh.html
 may-bom-c-2.html
 may-bom-e-8.html
 may-bom.html
@@ -37,3 +48,10 @@ phong-xong-hoi-uot.html
 phong-xong-hoi.html
 phong-xong-hong-ngoai.html
 phu-kien-ho-boi.html
+thi-cong-be-boi-san-vuon-biet-thu-thu-duc.html
+thi-cong-be-boi-tran-bo-huong-bien-resort-vung-tau.html
+thi-cong-ho-boi-trong-nha-cho-khach-san-tai-quan-1.html
+thi-cong-phong-xong-hoi-ket-hop-bon-ngam-go-biet-thu-thao-dien.html
+thi-cong-phong-xong-hoi-uot-cho-spa-tai-quan-3.html
+thi-cong-phong-xong-hoi-uot-vach-kinh-can-ho-quan-7.html
+xong-kho-hay-xong-uot-nen-chon-loai-nao-cho-gia-dinh.html

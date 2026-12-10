@@ -773,7 +773,7 @@ body:not(.searching) .group [data-extra]{display:none}
 /* ---------- Trang chi tiết sản phẩm ---------- */
 .pd-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
 .pd-boxes div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--cream-2)}
-.pd-boxes div:first-child{grid-column:span 2}
+.pd-boxes .brand-box b{color:var(--bronze-2)}
 .pd-boxes small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .pd-boxes a,.pd-boxes b{font-weight:700;color:var(--moss);font-size:15.5px}
 .pd-boxes a:hover{color:var(--bronze-2)}
@@ -817,3 +817,64 @@ body:not(.searching) .group [data-extra]{display:none}
 }
 .pd-info .checks{grid-template-columns:1fr;gap:8px}
 @media (max-width:640px){.shop-intro p:nth-child(2){display:none}}
+
+/* ---------- Trang chi tiết dự án ---------- */
+.pt0{padding-top:0}
+.mosaic{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:200px 200px;gap:12px}
+.mosaic a{position:relative;border-radius:14px;overflow:hidden;display:block}
+.mosaic a.m0{grid-row:span 2}
+.mosaic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.mosaic a:hover img{transform:scale(1.05)}
+.lead-in{font-size:17px;color:var(--ink)!important;font-weight:500;line-height:1.7}
+.prose h2{font-family:var(--font-serif);color:var(--moss);font-size:26px;margin:30px 0 12px;scroll-margin-top:110px}
+.prose h2:first-child{margin-top:0}
+.spec.info th{width:28%;font-weight:600;color:var(--moss)}
+.spec.info ul{margin:0;padding-left:18px;list-style:disc}
+.spec.info li{margin:2px 0}
+.pgrid.used{grid-template-columns:repeat(3,1fr);margin-top:8px}
+.help-card .eyebrow{color:var(--bronze);font-size:11.5px}
+/* ---------- Danh sách nhỏ ở cột bên ---------- */
+.side-stack{display:grid;gap:18px}
+.mini-list li+li{border-top:1px solid var(--line)}
+.mini-list a{display:flex;gap:12px;align-items:center;padding:10px 4px;font-size:14px;font-weight:600;line-height:1.4}
+.mini-list a:hover{color:var(--moss-2)}
+.mini-list img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+.side-all{justify-content:center}
+/* ---------- Kiến thức ---------- */
+.filters.left{justify-content:flex-start;margin-bottom:24px}
+.pgrid.posts{grid-template-columns:repeat(2,1fr)}
+.post-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.post-meta span{font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--cream);color:var(--moss-2)}
+.post-body figure{margin:22px 0}
+.post-body figure img{width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:cover}
+.post-body figcaption{text-align:center;font-size:13.5px;color:var(--muted);font-style:italic;margin-top:8px}
+.toc{border:1px solid var(--line);border-radius:12px;background:var(--cream-2);padding:12px 18px;margin:0 0 24px}
+.toc summary{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--moss);cursor:pointer}
+.toc summary svg{width:18px;height:18px}
+.toc ol{margin:10px 0 2px;padding-left:22px;list-style:decimal}
+.toc li{margin:4px 0}
+.toc a{color:var(--moss-2)}
+.toc a:hover{text-decoration:underline}
+.post-body ul{list-style:disc;padding-left:22px}
+.post-body .spec td,.post-body .spec th{font-size:14.5px}
+.post-cta{margin-top:32px;padding:22px 24px;border-radius:14px;background:var(--cream);border-left:4px solid var(--moss-2)}
+.post-cta .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:1024px){
+  .mosaic{grid-template-columns:1fr 1fr;grid-template-rows:240px 150px 150px}
+  .mosaic a.m0{grid-column:span 2;grid-row:auto}
+  .pgrid.used{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .mosaic{grid-template-rows:200px 110px 110px;gap:8px}
+  .lead-in{font-size:15.5px}
+  .prose h2{font-size:21px;margin-top:24px}
+  .spec.info th{width:36%}
+  .pgrid.posts{grid-template-columns:1fr}
+  .filters.left{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 18px;padding:0 18px 4px;scrollbar-width:none}
+  .filters.left button{flex:none}
+  .post-cta .actions .btn{flex:1 1 100%;justify-content:center}
+}
+.shop.blog-wrap{grid-template-columns:1fr 300px}
+@media (max-width:1024px){.shop.blog-wrap{grid-template-columns:1fr}}
+.pd-side.side-stack{position:static}
+.toc ol.plain{list-style:none;padding-left:4px}
