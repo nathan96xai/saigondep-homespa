@@ -111,13 +111,14 @@ def head(title, desc, path):
 <meta property="og:title" content="{full}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{DOMAIN}/assets/img/hero-1.jpg">
-<meta name="theme-color" content="#1F3D36">{ROBOTS}
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0A3170">{ROBOTS}
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"{BRAND}","legalName":"{COMPANY}","taxID":"{TAX}","url":"{DOMAIN}/","logo":"{DOMAIN}/assets/logo/saigondep-homespa-logo.svg","image":"{DOMAIN}/assets/img/hero-1.jpg","telephone":"+84{HOTLINE_TEL[1:]}","email":"{EMAIL}","address":{{"@type":"PostalAddress","streetAddress":"451/4A Tô Hiến Thành","addressLocality":"Phường Diên Hồng","addressRegion":"Thành phố Hồ Chí Minh","addressCountry":"VN"}},"areaServed":["Thành phố Hồ Chí Minh","Bình Dương","Đồng Nai","Long An","Bà Rịa - Vũng Tàu"]}}</script>
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"{BRAND}","legalName":"{COMPANY}","taxID":"{TAX}","url":"{DOMAIN}/","logo":"{DOMAIN}/assets/img/logo-saigondep.png","image":"{DOMAIN}/assets/img/hero-1.jpg","telephone":"+84{HOTLINE_TEL[1:]}","email":"{EMAIL}","address":{{"@type":"PostalAddress","streetAddress":"451/4A Tô Hiến Thành","addressLocality":"Phường Diên Hồng","addressRegion":"Thành phố Hồ Chí Minh","addressCountry":"VN"}},"areaServed":["Thành phố Hồ Chí Minh","Bình Dương","Đồng Nai","Long An","Bà Rịa - Vũng Tàu"]}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua, tới nội dung chính</a>
@@ -137,7 +138,7 @@ def header(active):
 </div>
 <header class="header" id="header">
   <div class="container">
-    <a class="brand" href="index.html" aria-label="{BRAND} — Trang chủ"><img src="assets/logo/saigondep-homespa-logo.svg" alt="{BRAND}" width="222" height="58"></a>
+    <a class="brand" href="index.html" aria-label="{BRAND} — Trang chủ"><img src="assets/img/logo-saigondep.png" alt="{BRAND}" width="900" height="225"></a>
     <nav class="nav" id="nav" aria-label="Menu chính">
       <button class="icon-btn nav-close" type="button" aria-label="Đóng menu" data-nav-close>{icon("close")}</button>
       <ul>{nav(active)}</ul>
@@ -158,7 +159,7 @@ def header(active):
 
 
 def footer():
-    prods = "".join(f'<li><a href="san-pham.html#{k}">{v}</a></li>' for k, v in PRODUCTS[:5])
+    prods = "".join(f'<li><a href="san-pham.html#{k}">{v}</a></li>' for k, v in PRODUCTS)
     return f'''<section class="cta-band">
   <div class="container">
     <div>
@@ -175,7 +176,7 @@ def footer():
 <footer class="footer">
   <div class="container footer-grid">
     <div>
-      <img class="f-logo" src="assets/logo/saigondep-homespa-logo-nen-toi.svg" alt="{BRAND}" width="245" height="64" loading="lazy">
+      <img class="f-logo" src="assets/img/logo-saigondep.png" alt="{BRAND}" width="900" height="225" loading="lazy">
       <p class="company">{COMPANY}</p>
       <ul class="contact-list">
         <li>{icon("pin")}<span>{ADDRESS}</span></li>
@@ -187,7 +188,7 @@ def footer():
     </div>
     <div>
       <h3>Sản phẩm</h3>
-      <ul>{prods}<li><a href="dich-vu.html">Dịch vụ thi công</a></li></ul>
+      <ul>{prods}</ul>
     </div>
     <div>
       <h3>Chính sách</h3>
