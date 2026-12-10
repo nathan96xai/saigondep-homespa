@@ -1,0 +1,42 @@
+<section class="section">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="info-card">
+        <span class="eyebrow">Saigondep HomeSpa</span>
+        <h2>Thông tin liên hệ</h2>
+        <div class="row">{{icon:pin}}<div><b>Địa chỉ</b>{{ADDRESS}}</div></div>
+        <div class="row">{{icon:phone}}<div><b>Hotline tư vấn</b><a href="tel:{{HOTLINE_TEL}}">{{HOTLINE}}</a></div></div>
+        <div class="row">{{icon:headset}}<div><b>Hỗ trợ kỹ thuật</b><a href="tel:{{TECH_TEL}}">{{TECH}}</a></div></div>
+        <div class="row">{{icon:mail}}<div><b>Email</b><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></div></div>
+        <div class="row">{{icon:clock}}<div><b>Giờ làm việc</b>Thứ 2 – Thứ 7: 8:00 – 17:30</div></div>
+        <p style="margin:18px 0 0;font-size:13px;opacity:.8">{{COMPANY}} · MST: {{TAX}}</p>
+      </div>
+      <form class="form-card" id="bao-gia" data-lead-form data-form-name="Yêu cầu báo giá"><input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <span class="eyebrow">Miễn phí khảo sát</span>
+        <h2>Nhận báo giá</h2>
+        <p style="color:var(--muted)">Điền thông tin bên dưới, chúng tôi sẽ liên hệ lại trong giờ làm việc.</p>
+        <div class="field-row">
+          <div class="field"><label for="c-name">Họ và tên *</label><input id="c-name" name="name" required autocomplete="name"></div>
+          <div class="field"><label for="c-phone">Số điện thoại / Zalo *</label><input id="c-phone" name="phone" type="tel" required autocomplete="tel" pattern="[0-9 +.]{9,15}"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c-type">Hạng mục quan tâm</label>
+            <select id="c-type" name="type">
+              <option>Phòng xông hơi khô</option><option>Phòng xông hơi ướt</option><option>Phòng xông hơi hồng ngoại</option>
+              <option>Bồn tắm massage</option><option>Bể sục nóng lạnh</option><option>Bể bơi</option><option>Bảo trì, sửa chữa</option><option>Khác</option>
+            </select></div>
+          <div class="field"><label for="c-area">Khu vực thi công</label><input id="c-area" name="area" placeholder="VD: Quận 7, TP.HCM"></div>
+        </div>
+        <div class="field"><label for="c-budget">Ngân sách dự kiến</label>
+          <select id="c-budget" name="budget"><option>Chưa xác định</option><option>Dưới 50 triệu</option><option>50 – 100 triệu</option><option>100 – 300 triệu</option><option>Trên 300 triệu</option></select></div>
+        <div class="field"><label for="c-msg">Mô tả nhu cầu</label><textarea id="c-msg" name="message" rows="4" placeholder="Diện tích, số người dùng, thời gian mong muốn…"></textarea></div>
+        <button class="btn btn-primary" type="submit">{{icon:doc}}Gửi yêu cầu báo giá</button>
+        <p class="form-note" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="map">
+      <iframe title="Bản đồ Saigondep HomeSpa" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=451%2F4A%20T%C3%B4%20Hi%E1%BA%BFn%20Th%C3%A0nh%2C%20H%E1%BB%93%20Ch%C3%AD%20Minh&output=embed"></iframe>
+    </div>
+  </div>
+</section>

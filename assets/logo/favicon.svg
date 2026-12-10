@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Saigondep HomeSpa">
+  <title>Saigondep HomeSpa</title>
+  <rect width="48" height="48" rx="11" fill="#1F3D36"/>
+  <g transform="translate(2 1) scale(0.3667)"><path d="M12 60 L60 18 L108 60" fill="none" stroke="#C08A4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60 98 C42 97 27 85 22 64 C41 64 56 76 60 98 Z" fill="#9FC2B5" fill-opacity="1"/>
+  <path d="M60 98 C78 97 93 85 98 64 C79 64 64 76 60 98 Z" fill="#9FC2B5" fill-opacity="1"/>
+  <path d="M60 98 C46 84 45 60 60 40 C75 60 74 84 60 98 Z" fill="#F7F2EA"/>
+  <path d="M28 108 Q36 103 44 108 T60 108 T76 108 T92 108" fill="none" stroke="#C08A4A" stroke-width="3.5" stroke-linecap="round"/></g>
+</svg>
