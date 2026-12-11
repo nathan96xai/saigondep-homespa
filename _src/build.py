@@ -17,6 +17,7 @@ ADDRESS = "451/4A Tô Hiến Thành, Phường Diên Hồng, Thành phố Hồ C
 TAX = "0302511466"
 HOTLINE, HOTLINE_TEL = "0903 761 308", "0903761308"
 TECH, TECH_TEL = "0908 233 412", "0908233412"
+TECH2, TECH2_TEL = "0777 798 896", "0777798896"
 EMAIL = "admin@saigondep.com.vn"
 DOMAIN = "https://saigondep.com.vn"
 # True = bản xem thử: chặn Google lập chỉ mục. Đặt False khi gắn tên miền chính thức.
@@ -190,7 +191,7 @@ def footer():
       <p class="company">{COMPANY}</p>
       <ul class="contact-list">
         <li>{icon("pin")}<span>{ADDRESS}</span></li>
-        <li>{icon("phone")}<span>Hotline: <a href="tel:{HOTLINE_TEL}">{HOTLINE}</a><br>Kỹ thuật: <a href="tel:{TECH_TEL}">{TECH}</a></span></li>
+        <li>{icon("phone")}<span>Hotline: <a href="tel:{HOTLINE_TEL}">{HOTLINE}</a><br>Kỹ thuật: <a href="tel:{TECH_TEL}">{TECH}</a> – <a href="tel:{TECH2_TEL}">{TECH2}</a></span></li>
         <li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
         <li>{icon("id")}<span>MST: {TAX}</span></li>
       </ul>
@@ -789,7 +790,7 @@ def build():
         for old, new in OLD_ANCHORS.items():
             body = body.replace(f"san-pham.html#{old}", f"{new}.html")
         body = body.replace("{{HOTLINE}}", HOTLINE).replace("{{HOTLINE_TEL}}", HOTLINE_TEL) \
-                   .replace("{{TECH}}", TECH).replace("{{TECH_TEL}}", TECH_TEL) \
+                   .replace("{{TECH}}", TECH).replace("{{TECH_TEL}}", TECH_TEL).replace("{{TECH2}}", TECH2).replace("{{TECH2_TEL}}", TECH2_TEL) \
                    .replace("{{EMAIL}}", EMAIL).replace("{{ADDRESS}}", ADDRESS) \
                    .replace("{{ZALO}}", ZALO).replace("{{FACEBOOK}}", FACEBOOK).replace("{{FB_SVG}}", FB_SVG).replace("{{COMPANY}}", COMPANY).replace("{{TAX}}", TAX)
         # {{icon:name}} → SVG
