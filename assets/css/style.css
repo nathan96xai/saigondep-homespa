@@ -355,6 +355,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .info-card .row:last-of-type{border:0}
 .info-card .row svg{width:22px;height:22px;stroke:var(--bronze);flex:none;margin-top:2px}
 .info-card .row b{color:#fff;display:block}
+.info-card .row-fb svg{fill:var(--bronze);stroke:none}
 .form-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:40px;box-shadow:var(--shadow-sm);scroll-margin-top:110px}
 .form-card h2{font-family:var(--font-serif);color:var(--moss);font-size:30px}
 .map{border-radius:24px;overflow:hidden;margin-top:40px;border:1px solid var(--line)}

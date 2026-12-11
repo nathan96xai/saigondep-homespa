@@ -22,7 +22,8 @@ DOMAIN = "https://saigondep.com.vn"
 # True = bản xem thử: chặn Google lập chỉ mục. Đặt False khi gắn tên miền chính thức.
 PREVIEW = True
 ZALO = f"https://zalo.me/{HOTLINE_TEL}"
-FACEBOOK = "#"   # TODO: thay bằng link fanpage
+# Dạng profile.php?id= xem được khi chưa đăng nhập; dạng facebook.com/<id>/ bắt đăng nhập.
+FACEBOOK = "https://www.facebook.com/profile.php?id=61597426558795"
 YOUTUBE = "#"    # TODO: thay bằng link kênh YouTube
 
 # ---------- Biểu tượng (SVG nét) ----------
@@ -127,7 +128,7 @@ def head(title, desc, path):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"{BRAND}","legalName":"{COMPANY}","taxID":"{TAX}","url":"{DOMAIN}/","logo":"{DOMAIN}/assets/img/logo-saigondep.png","image":"{DOMAIN}/assets/img/hero-1.jpg","telephone":"+84{HOTLINE_TEL[1:]}","email":"{EMAIL}","address":{{"@type":"PostalAddress","streetAddress":"451/4A Tô Hiến Thành","addressLocality":"Phường Diên Hồng","addressRegion":"Thành phố Hồ Chí Minh","addressCountry":"VN"}},"areaServed":["Thành phố Hồ Chí Minh","Bình Dương","Đồng Nai","Long An","Bà Rịa - Vũng Tàu"]}}</script>
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"{BRAND}","legalName":"{COMPANY}","taxID":"{TAX}","url":"{DOMAIN}/","logo":"{DOMAIN}/assets/img/logo-saigondep.png","image":"{DOMAIN}/assets/img/hero-1.jpg","telephone":"+84{HOTLINE_TEL[1:]}","email":"{EMAIL}","address":{{"@type":"PostalAddress","streetAddress":"451/4A Tô Hiến Thành","addressLocality":"Phường Diên Hồng","addressRegion":"Thành phố Hồ Chí Minh","addressCountry":"VN"}},"areaServed":["Thành phố Hồ Chí Minh","Bình Dương","Đồng Nai","Long An","Bà Rịa - Vũng Tàu"],"sameAs":["{FACEBOOK}"]}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua, tới nội dung chính</a>
@@ -790,7 +791,7 @@ def build():
         body = body.replace("{{HOTLINE}}", HOTLINE).replace("{{HOTLINE_TEL}}", HOTLINE_TEL) \
                    .replace("{{TECH}}", TECH).replace("{{TECH_TEL}}", TECH_TEL) \
                    .replace("{{EMAIL}}", EMAIL).replace("{{ADDRESS}}", ADDRESS) \
-                   .replace("{{ZALO}}", ZALO).replace("{{COMPANY}}", COMPANY).replace("{{TAX}}", TAX)
+                   .replace("{{ZALO}}", ZALO).replace("{{FACEBOOK}}", FACEBOOK).replace("{{FB_SVG}}", FB_SVG).replace("{{COMPANY}}", COMPANY).replace("{{TAX}}", TAX)
         # {{icon:name}} → SVG
         body = re.sub(r"\{\{icon:(\w+)\}\}", lambda m: icon(m.group(1)), body)
         top = banner(ban[0], ban[1], ban[0], ban[2]) if ban else ""
